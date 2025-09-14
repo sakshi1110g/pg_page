@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Password Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2d5b7c;
+            --secondary: #4f90cd;
+            --accent: #3a7ca5;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --border-radius: 12px;
+            --box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .description {
+            color: #555;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="number"]:focus {
+            border-color: var(--secondary);
+            outline: none;
+        }
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        input[type="checkbox"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .password-display {
+            position: relative;
+            background: var(--light);
+            border: 2px solid #ddd;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 1.2rem;
+            word-break: break-all;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .password-display.empty::before {
+            content: "Your password will appear here";
+            color: #999;
+        }
+        
+        .copy-btn {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            background: var(--light);
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .copy-btn:hover {
+            background: #e9ecef;
+        }
+        
+        .strength-meter {
+            height: 10px;
+            border-radius: 5px;
+            background: #eee;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+        
+        .strength-fill {
+            height: 100%;
+            width: 0;
+            transition: width 0.5s, background 0.5s;
+        }
+        
+        .strength-label {
+            text-align: right;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+        
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            margin-left: 5px;
+            color: var(--secondary);
+        }
+        
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.9rem;
+            font-weight: normal;
+        }
+        
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: var(--success);
+            color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-lock"></i> Secure Password Generator</h1>
+            <p class="description">Create strong and secure passwords with our easy-to-use tool</p>
+        </header>
+        
+        <div class="card">
+            <form id="passwordForm">
+                <div class="form-group">
+                    <label for="length">Password Length <span class="tooltip">?
+                        <span class="tooltiptext">Longer passwords are more secure. We recommend at least 12 characters.</span>
+                    </span></label>
+                    <input type="number" id="length" min="8" max="50" value="16" placeholder="Enter password length">
+                </div>
+                
+                <div class="form-group">
+                    <label>Character Sets <span class="tooltip">?
+                        <span class="tooltiptext">Select which character types to include in your password</span>
+                    </span></label>
+                    <div class="options-grid">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="lowercase" checked>
+                            <label for="lowercase">Lowercase (a-z)</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="uppercase" checked>
+                            <label for="uppercase">Uppercase (A-Z)</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="numbers" checked>
+                            <label for="numbers">Numbers (0-9)</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="symbols">
+                            <label for="symbols">Symbols (!@#$% etc.)</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn">
+                    <i class="fas fa-key"></i> Generate Password
+                </button>
+            </form>
+        </div>
+        
+        <div class="card">
+            <h2>Your Secure Password</h2>
+            <div class="password-display empty" id="passwordDisplay">
+                <button class="copy-btn" id="copyButton" title="Copy to clipboard">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            
+            <div class="strength-meter">
+                <div class="strength-fill" id="strengthMeter"></div>
+            </div>
+            <div class="strength-label" id="strengthLabel">Password strength</div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">Password copied to clipboard!</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('passwordForm');
+            const passwordDisplay = document.getElementById('passwordDisplay');
+            const copyButton = document.getElementById('copyButton');
+            const strengthMeter = document.getElementById('strengthMeter');
+            const strengthLabel = document.getElementById('strengthLabel');
+            const notification = document.getElementById('notification');
+            
+            // Character sets
+            const charSets = {
+                lowercase: 'abcdefghijklmnopqrstuvwxyz',
+                uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+                numbers: '0123456789',
+                symbols: '!@#$%^&*()_+-=[]{}|;:,.<>?'
+            };
+            
+            // Generate password
+            function generatePassword(length, options) {
+                let charset = '';
+                let password = '';
+                
+                // Build the character set based on options
+                for (const option in options) {
+                    if (options[option]) {
+                        charset += charSets[option];
+                    }
+                }
+                
+                // If no options selected, use lowercase as default
+                if (charset === '') {
+                    charset = charSets.lowercase;
+                }
+                
+                // Generate the password
+                for (let i = 0; i < length; i++) {
+                    const randomIndex = Math.floor(Math.random() * charset.length);
+                    password += charset[randomIndex];
+                }
+                
+                return password;
+            }
+            
+            // Calculate password strength
+            function calculateStrength(password, options) {
+                let strength = 0;
+                const length = password.length;
+                
+                // Length contributes up to 50% of strength
+                strength += Math.min(50, (length / 20) * 50);
+                
+                // Character variety contributes the rest
+                let varietyScore = 0;
+                let selectedOptions = 0;
+                
+                for (const option in options) {
+                    if (options[option]) selectedOptions++;
+                }
+                
+                // Each selected option adds to variety
+                varietyScore = (selectedOptions / 4) * 50;
+                
+                strength += varietyScore;
+                
+                return Math.min(100, strength);
+            }
+            
+            // Update strength meter
+            function updateStrengthMeter(strength) {
+                let color;
+                let label;
+                
+                if (strength < 30) {
+                    color = '#dc3545'; // Red
+                    label = 'Weak';
+                } else if (strength < 70) {
+                    color = '#ffc107'; // Yellow
+                    label = 'Medium';
+                } else if (strength < 90) {
+                    color = '#17a2b8'; // Blue
+                    label = 'Strong';
+                } else {
+                    color = '#28a745'; // Green
+                    label = 'Very Strong';
+                }
+                
+                strengthMeter.style.width = `${strength}%`;
+                strengthMeter.style.background = color;
+                strengthLabel.textContent = `Password strength: ${label}`;
+                strengthLabel.style.color = color;
+            }
+            
+            // Show notification
+            function showNotification(message) {
+                notification.textContent = message;
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 2000);
+            }
+            
+            // Copy to clipboard
+            function copyToClipboard(text) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showNotification('Password copied to clipboard!');
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                    showNotification('Failed to copy to clipboard');
+                });
+            }
+            
+            // Form submission
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const length = parseInt(document.getElementById('length').value);
+                const options = {
+                    lowercase: document.getElementById('lowercase').checked,
+                    uppercase: document.getElementById('uppercase').checked,
+                    numbers: document.getElementById('numbers').checked,
+                    symbols: document.getElementById('symbols').checked
+                };
+                
+                if (length < 8 || length > 50) {
+                    showNotification('Password length must be between 8 and 50');
+                    return;
+                }
+                
+                const password = generatePassword(length, options);
+                passwordDisplay.textContent = password;
+                passwordDisplay.classList.remove('empty');
+                
+                const strength = calculateStrength(password, options);
+                updateStrengthMeter(strength);
+            });
+            
+            // Copy button click
+            copyButton.addEventListener('click', function() {
+                if (!passwordDisplay.classList.contains('empty')) {
+                    copyToClipboard(passwordDisplay.textContent);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
